@@ -1,0 +1,79 @@
+{
+  "name": "omni-share",
+  "displayName": "Omni-Share Offline",
+  "description": "Partage de fichiers, Live Stream et Mode Classe sur réseau local sans Internet",
+  "version": "2.0.0",
+  "publisher": "Narcisse HOUNKPE",
+  "engines": {
+    "vscode": "^1.85.0"
+  },
+  "categories": ["Education", "Collaboration", "Other"],
+  "activationEvents": ["onStartupFinished"],
+  "main": "./extension.js",
+  "contributes": {
+    "commands": [
+      { "command": "omni.manageConnection", "title": "Omni-Share: Menu de gestion" },
+      { "command": "omni.send", "title": "Omni: Envoyer la sélection" },
+      { "command": "omni.startStream", "title": "Omni: Démarrer Live Stream" },
+      { "command": "omni.stopStream", "title": "Omni: Arrêter Live Stream" },
+      { "command": "omni.extractCode", "title": "Omni: Extraire le code reçu" },
+      { "command": "omni.activateProfessor", "title": "Omni-Class: Activer Mode Professeur" },
+      { "command": "omni.deactivateProfessor", "title": "Omni-Class: Désactiver Mode Professeur" },
+      { "command": "omni.launchTP", "title": "Omni-Class: Lancer le TP" },
+      { "command": "omni.collectTP", "title": "Omni-Class: Collecter les TP" },
+      { "command": "omni.stopTP", "title": "Omni-Class: Arrêter le TP" },
+      { "command": "omni.giveHand", "title": "Omni-Class: Donner la main" },
+      { "command": "omni.raiseHand", "title": "Omni-Class: Lever la main" },
+      { "command": "omni.openDashboard", "title": "Omni-Class: Tableau de bord" }
+    ],
+    "menus": {
+      "explorer/context": [
+        {
+          "command": "omni.send",
+          "group": "navigation@1"
+        },
+        {
+          "command": "omni.startStream",
+          "group": "navigation@2",
+          "when": "!explorerResourceIsFolder"
+        },
+        {
+          "command": "omni.launchTP",
+          "group": "navigation@3",
+          "when": "omni:isProfessorMode"
+        }
+      ],
+      "editor/context": [
+        {
+          "command": "omni.send",
+          "group": "navigation@1",
+          "when": "editorHasSelection"
+        },
+        {
+          "command": "omni.startStream",
+          "group": "navigation@2"
+        },
+        {
+          "command": "omni.extractCode",
+          "group": "navigation@3"
+        }
+      ]
+    }
+  },
+  "scripts": {
+    "lint": "eslint .",
+    "pretest": "npm run lint",
+    "test": "node ./node_modules/vscode/bin/test"
+  },
+  "dependencies": {
+    "adm-zip": "^0.5.17",
+    "archiver": "^5.3.1",
+    "axios": "^1.7.0",
+    "express": "^4.21.0"
+  },
+  "devDependencies": {
+    "@types/node": "20.x",
+    "@types/vscode": "^1.85.0",
+    "eslint": "^8.57.0"
+  }
+}
