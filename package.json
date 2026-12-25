@@ -1,30 +1,72 @@
 {
   "name": "omni-share",
   "displayName": "Omni-Share Offline",
-  "description": "Partage de fichiers, Live Stream et Mode Classe sur réseau local sans Internet",
-  "version": "2.0.0",
-  "publisher": "Narcisse HOUNKPE",
+  "description": "Partage de code/fichiers 1→N, correction en direct éphémère, projecteur de code et espace Professeur 100 % hors-ligne sans routeur",
+  "version": "2.3.0",
+  "publisher": "nars-ix",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Nars-ix/omni-share-V2.git"
+  },
   "engines": {
     "vscode": "^1.85.0"
   },
-  "categories": ["Education", "Collaboration", "Other"],
-  "activationEvents": ["onStartupFinished"],
+  "categories": [
+    "Education",
+    "Collaboration",
+    "Other"
+  ],
+  "keywords": [
+    "offline",
+    "lan",
+    "p2p",
+    "classroom",
+    "projector",
+    "live-share",
+    "hotspot",
+    "no-router"
+  ],
+  "activationEvents": [
+    "onStartupFinished"
+  ],
   "main": "./extension.js",
   "contributes": {
+    "configuration": {
+      "title": "Omni-Share Offline",
+      "properties": {
+        "omniShare.port": {
+          "type": "number",
+          "default": 48763,
+          "description": "Port réseau local utilisé par Omni-Share."
+        },
+        "omniShare.hotspotSsidPrefix": {
+          "type": "string",
+          "default": "Omni-Class",
+          "description": "Préfixe du nom du Wi-Fi de salle créé sans routeur."
+        }
+      }
+    },
     "commands": [
-      { "command": "omni.manageConnection", "title": "Omni-Share: Menu de gestion" },
-      { "command": "omni.send", "title": "Omni: Envoyer la sélection" },
-      { "command": "omni.startStream", "title": "Omni: Démarrer Live Stream" },
-      { "command": "omni.stopStream", "title": "Omni: Arrêter Live Stream" },
-      { "command": "omni.extractCode", "title": "Omni: Extraire le code reçu" },
-      { "command": "omni.activateProfessor", "title": "Omni-Class: Activer Mode Professeur" },
-      { "command": "omni.deactivateProfessor", "title": "Omni-Class: Désactiver Mode Professeur" },
-      { "command": "omni.launchTP", "title": "Omni-Class: Lancer le TP" },
-      { "command": "omni.collectTP", "title": "Omni-Class: Collecter les TP" },
-      { "command": "omni.stopTP", "title": "Omni-Class: Arrêter le TP" },
-      { "command": "omni.giveHand", "title": "Omni-Class: Donner la main" },
-      { "command": "omni.raiseHand", "title": "Omni-Class: Lever la main" },
-      { "command": "omni.openDashboard", "title": "Omni-Class: Tableau de bord" }
+      { "command": "omni.manageConnection", "title": "Omni-Share: Menu principal" },
+      { "command": "omni.send", "title": "Omni-Share: Envoyer (1 camarade ou Tous)" },
+      { "command": "omni.startStream", "title": "Omni-Share: Demander une correction en direct (Entraide)" },
+      { "command": "omni.startProjector", "title": "Omni-Share: Projeter mon code à la salle (Projecteur)" },
+      { "command": "omni.stopStream", "title": "Omni-Share: Arrêter la séance en direct" },
+      { "command": "omni.extractCode", "title": "Omni-Share: Insérer le dernier code reçu" },
+      { "command": "omni.toggleHotspot", "title": "Omni-Share: Créer / Arrêter le Wi-Fi de salle (sans routeur)" },
+      { "command": "omni.addPeerByIp", "title": "Omni-Share: Connecter un PC par adresse IP" },
+      { "command": "omni.selectInterface", "title": "Omni-Share: Changer d'interface réseau" },
+      { "command": "omni.openDashboard", "title": "Omni-Share Professeur: Ouvrir le Tableau de bord" },
+      { "command": "omni.activateProfessor", "title": "Omni-Share Professeur: Activer l'Espace Professeur" },
+      { "command": "omni.deactivateProfessor", "title": "Omni-Share Professeur: Terminer le cours" },
+      { "command": "omni.joinClass", "title": "Omni-Share: Rejoindre le cours du professeur" },
+      { "command": "omni.leaveClass", "title": "Omni-Share: Quitter le cours" },
+      { "command": "omni.launchTP", "title": "Omni-Share Professeur: Distribuer ce dossier TP" },
+      { "command": "omni.collectTP", "title": "Omni-Share Professeur: Collecter les copies" },
+      { "command": "omni.stopTP", "title": "Omni-Share Professeur: Clôturer le TP" },
+      { "command": "omni.giveHand", "title": "Omni-Share Professeur: Donner la main à un élève" },
+      { "command": "omni.raiseHand", "title": "Omni-Share: Lever la main" }
     ],
     "menus": {
       "explorer/context": [
@@ -33,13 +75,8 @@
           "group": "navigation@1"
         },
         {
-          "command": "omni.startStream",
-          "group": "navigation@2",
-          "when": "!explorerResourceIsFolder"
-        },
-        {
           "command": "omni.launchTP",
-          "group": "navigation@3",
+          "group": "navigation@2",
           "when": "omni:isProfessorMode"
         }
       ],
@@ -54,22 +91,22 @@
           "group": "navigation@2"
         },
         {
-          "command": "omni.extractCode",
+          "command": "omni.startProjector",
           "group": "navigation@3"
         }
       ]
     }
   },
   "scripts": {
-    "lint": "eslint .",
-    "pretest": "npm run lint",
-    "test": "node ./node_modules/vscode/bin/test"
+    "test": "node --test tests/*.test.js",
+    "package": "npx @vscode/vsce package --allow-missing-repository"
   },
   "dependencies": {
     "adm-zip": "^0.5.17",
     "archiver": "^5.3.1",
     "axios": "^1.7.0",
-    "express": "^4.21.0"
+    "express": "^4.21.0",
+    "qrcode": "^1.5.4"
   },
   "devDependencies": {
     "@types/node": "20.x",

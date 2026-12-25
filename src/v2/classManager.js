@@ -1,67 +1,88 @@
 const vscode = require('vscode');
 const axios = require('axios');
 const os = require('os');
-const crypto = require('crypto');
-const sessionManager = require('./sessionManager');
+const { getClassSession } = require('../core/security');
 
-let isProfessorMode = false;
-let isStudentMode = false;
-let currentSessionId = null;
-let studentHandRaised = false;
+async function giveHand(peers, targetPeer = null) {
+    const session = getClassSession();
+    if (!session) {
+        vscode.window.showWarningMessage('⚠️ Session de classe inactive.');
+        return false;
+    }
 
-async function activateProfessorMode(peers) {
-    const password = await vscode.window.showInputBox({ prompt: 'Code administrateur Mode Professeur', password: true, placeHolder: 'Entrez le code admin' });
-    if (!password || password !== 'omni-admin-2024') { vscode.window.showErrorMessage('❌ Code incorrect.'); return false; }
-    isProfessorMode = true;
-    currentSessionId = crypto.randomUUID();
-    const workspace = await sessionManager.createProfessorWorkspace();
-    for (const peer of peers) {
+    let selected = targetPeer;
+    if (!selected) {
+        if (!peers || peers.length === 0) {
+            vscode.window.showWarningMessage('📡 Aucun élève connecté.');
+            return false;
+        }
+        const items = peers.map(p => ({ label: `$(device-desktop) ${p.name}`, description: p.baseUrl, peer: p }));
+        const choice = await vscode.window.showQuickPick(items, { placeHolder: 'Donner la main à...' });
+        if (!choice) return false;
+        selected = choice.peer;
+    }
+
+    try {
+        await axios.post(`${selected.baseUrl}/api/class/unlock`, {}, {
+            timeout: 4000,
+            headers: { 'x-omni-class-token': session.token }
+        });
+        vscode.window.showInformationMessage(`✋ Main donnée à ${selected.name}`);
+        return true;
+    } catch {
+        vscode.window.showErrorMessage(`❌ Impossible de donner la main à ${selected.name}`);
+        return false;
+    }
+}
+
+async function raiseHand(peers, professorBaseUrl = null) {
+    const session = getClassSession();
+    if (!session) {
+        vscode.window.showWarningMessage('⚠️ Rejoignez d\'abord un cours.');
+        return false;
+    }
+
+    const targets = [];
+    if (professorBaseUrl) {
+        targets.push(professorBaseUrl);
+    } else if (Array.isArray(peers)) {
+        for (const p of peers) {
+            if (p.isProfessor) targets.push(p.baseUrl);
+        }
+        if (targets.length === 0) {
+            for (const p of peers) targets.push(p.baseUrl);
+        }
+    }
+
+    if (targets.length === 0) {
+        vscode.window.showWarningMessage('📡 Aucun professeur joignable sur le réseau.');
+        return false;
+    }
+
+    let delivered = false;
+    for (const url of targets) {
         try {
-            await axios.post(`${peer.baseUrl}/api/class/professor/announce`, { professorName: os.hostname(), sessionId: currentSessionId }, { timeout: 3000 });
-            await axios.post(`${peer.baseUrl}/api/class/lock`, {}, { timeout: 3000 });
-        } catch (err) { console.error(`Échec verrouillage ${peer.name}:`, err); }
+            await axios.post(`${url}/api/class/handraise`, {
+                studentName: os.hostname()
+            }, {
+                timeout: 4000,
+                headers: { 'x-omni-class-token': session.token }
+            });
+            delivered = true;
+            break;
+        } catch {}
     }
-    vscode.window.showInformationMessage(`👨‍🏫 Mode Professeur activé. Workspace: ${workspace}`);
-    return true;
-}
 
-async function deactivateProfessorMode(peers) {
-    for (const peer of peers) {
-        try { await axios.post(`${peer.baseUrl}/api/class/professor/end`, {}, { timeout: 3000 }); } catch (err) {}
+    if (delivered) {
+        vscode.window.showInformationMessage('✋ Main levée ! Le professeur a été notifié.');
+        return true;
     }
-    await sessionManager.restoreOriginalWorkspace(true);
-    isProfessorMode = false;
-    currentSessionId = null;
-    vscode.window.showInformationMessage('👨‍🏫 Mode Professeur désactivé.');
-}
 
-async function activateStudentMode(profInfo) {
-    if (isStudentMode) return;
-    isStudentMode = true;
-    await sessionManager.createStudentSandbox();
-    vscode.window.showInformationMessage(`🔒 Mode Élève activé. Prof: ${profInfo.name}`);
-}
-
-async function giveHand(peers) {
-    const items = peers.map(p => ({ label: `$(device-desktop) ${p.name}`, peer: p }));
-    const choice = await vscode.window.showQuickPick(items, { placeHolder: 'Donner la main à...' });
-    if (choice) {
-        try {
-            await axios.post(`${choice.peer.baseUrl}/api/class/unlock`, {}, { timeout: 3000 });
-            vscode.window.showInformationMessage(`✋ Main donnée à ${choice.peer.name}`);
-        } catch (err) { vscode.window.showErrorMessage(`❌ Échec déverrouillage ${choice.peer.name}`); }
-    }
-}
-
-async function raiseHand() {
-    studentHandRaised = true;
-    vscode.window.showInformationMessage('✋ Main levée. En attente du professeur...');
+    vscode.window.showErrorMessage('❌ Impossible de contacter le professeur.');
+    return false;
 }
 
 module.exports = {
-    activateProfessorMode, deactivateProfessorMode, activateStudentMode,
-    giveHand, raiseHand,
-    isProfessorMode: () => isProfessorMode,
-    isStudentMode: () => isStudentMode,
-    getCurrentSessionId: () => currentSessionId
+    giveHand,
+    raiseHand
 };

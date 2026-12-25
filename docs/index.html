@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Omni-Share Offline — VS Code P2P, Projecteur, Entraide &amp; Wi-Fi Sans Routeur</title>
+  <style>
+    :root { --bg:#0f172a; --card:#1e293b; --border:#334155; --text:#f8fafc; --muted:#94a3b8; --accent:#3b82f6; --ok:#22c55e; }
+    * { box-sizing:border-box; margin:0; padding:0; }
+    body { font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; background:var(--bg); color:var(--text); line-height:1.6; }
+    .wrap { max-width:960px; margin:0 auto; padding:56px 20px 80px; }
+    .hero { text-align:center; max-width:760px; margin:0 auto 48px; }
+    .badge { display:inline-block; padding:6px 14px; border-radius:999px; background:rgba(59,130,246,0.16); color:#60a5fa; font-weight:650; font-size:0.82rem; margin-bottom:16px; }
+    h1 { font-size:clamp(2rem,4.5vw,3rem); letter-spacing:-0.03em; line-height:1.15; margin-bottom:16px; }
+    .hero p { color:var(--muted); font-size:1.06rem; margin-bottom:28px; }
+    .cta { display:flex; justify-content:center; gap:12px; flex-wrap:wrap; }
+    .btn { padding:12px 22px; border-radius:12px; text-decoration:none; font-weight:650; border:1px solid var(--border); color:var(--text); background:var(--card); }
+    .btn.primary { background:var(--accent); border-color:var(--accent); color:#fff; }
+    .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:16px; margin-bottom:32px; }
+    .card { background:var(--card); border:1px solid var(--border); border-radius:16px; padding:22px; }
+    .card h3 { font-size:1rem; margin-bottom:8px; }
+    .card p { font-size:0.9rem; color:var(--muted); }
+    table { width:100%; border-collapse:collapse; margin-top:12px; font-size:0.88rem; }
+    th, td { text-align:left; padding:10px 12px; border-bottom:1px solid var(--border); }
+    th { color:#60a5fa; }
+    footer { text-align:center; margin-top:48px; color:var(--muted); font-size:0.86rem; }
+    footer a { color:#60a5fa; text-decoration:none; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <section class="hero">
+      <span class="badge">Extension VS Code · 100 % Hors-Ligne · Sans Routeur · Chiffré AES-256-GCM</span>
+      <h1>Partagez du code, projetez en salle et pilotez un cours sans Internet ni routeur.</h1>
+      <p>
+        <strong>Omni-Share Offline V2.3</strong> combine une expérience ultra-simple pour les étudiants
+        (partage 1→N, entraide éphémère sans sauvegarde chez l'aidant, mode projecteur pour les myopes)
+        et un tableau de bord dédié aux professeurs (projecteur, donner la main, devoirs/TP).
+      </p>
+      <div class="cta">
+        <a class="btn primary" href="https://github.com/Nars-ix/omni-share-V2/releases">Télécharger le .vsix (Gratuit)</a>
+        <a class="btn" href="https://github.com/Nars-ix/omni-share-V2">Code source sur GitHub</a>
+      </div>
+    </section>
+
+    <section class="grid">
+      <div class="card">
+        <h3>🤝 Entraide éphémère (1 ↔ 1)</h3>
+        <p>Un camarade corrige votre fichier en direct dans un onglet temporaire en mémoire. Dès la fin, tout disparaît de son PC sans jamais être enregistré.</p>
+      </div>
+      <div class="card">
+        <h3>📽️ Mode Projecteur (1 → N)</h3>
+        <p>Affiche le code en direct dans le VS Code de chaque étudiant (lecture seule, zoom libre). Option d'enregistrement des fichiers en fin de séance.</p>
+      </div>
+      <div class="card">
+        <h3>📡 Wi-Fi Sans Routeur + QR Code</h3>
+        <p>Crée un réseau Wi-Fi local WPA2 directement depuis VS Code (Windows WinRT SoftAP, Linux <code>nmcli</code>, ou repli universel smartphone sans data / Ethernet).</p>
+      </div>
+      <div class="card">
+        <h3>👨‍🏫 Tableau de bord Professeur</h3>
+        <p>Réservé au prof : Wi-Fi de la salle, projecteur de cours, mains levées avec « Donner / Reprendre la main » en direct sur le code projeté, distribution et collecte de TP.</p>
+      </div>
+      <div class="card">
+        <h3>📤 Partage 1 → 1 ou Tous</h3>
+        <p>Envoyez un extrait, un fichier ou un dossier entier à un camarade ou à toute la salle en un clic, même sans connexion Internet.</p>
+      </div>
+      <div class="card">
+        <h3>🔒 Sécurité transparente</h3>
+        <p>Chiffrement bout-en-bout <code>ECDH P-256 + AES-256-GCM</code>, jetons à usage unique, anti-Zip-Slip, anti-brute-force PIN et mot de passe prof haché en <code>scrypt</code>.</p>
+      </div>
+    </section>
+
+    <section class="card">
+      <h3>🌐 Compatibilité sans routeur (Cross-Plateforme)</h3>
+      <table>
+        <thead><tr><th>Environnement</th><th>Stratégie intégrée</th><th>Internet requis ?</th></tr></thead>
+        <tbody>
+          <tr><td>Windows 10 / 11</td><td>SoftAP Wi-Fi Direct natif (WinRT) + QR Code en 1 clic</td><td>Non (0 %)</td></tr>
+          <tr><td>Linux (Ubuntu, Fedora, Debian…)</td><td>Hotspot natif via <code>nmcli</code> + QR Code en 1 clic</td><td>Non (0 %)</td></tr>
+          <tr><td>macOS / PC sans Wi-Fi AP</td><td>Hotspot smartphone sans data + Ethernet direct + IP manuelle</td><td>Non (0 %)</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <footer>
+      Créé par <strong>Narcisse HOUNKPE</strong> · Licence MIT · <a href="https://github.com/Nars-ix/omni-share-V2">GitHub</a>
+    </footer>
+  </div>
+</body>
+</html>
