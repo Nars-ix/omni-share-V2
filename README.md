@@ -1,44 +1,50 @@
-# ⚡ Omni-Share Offline (V2.3)
+# Omni-Share Offline
 
-**Extension Visual Studio Code 100 % hors-ligne et sans routeur, pensée pour les salles de cours de programmation : partage 1→N, entraide éphémère, mode projecteur et espace Professeur.**
+Extension **Visual Studio Code** 100 % hors-ligne et sans routeur, conçue pour les salles de formation, laboratoires informatiques et environnements à connectivité restreinte.
 
----
-
-## 🎯 Pourquoi Omni-Share ?
-
-En salle d'informatique ou en amphi, Internet est souvent absent ou coupé, il n'y a pas toujours de routeur dédié, et lire le code projeté au tableau quand on est myope (ou au fond de la salle) est vite pénible.
-
-**Omni-Share Offline** répond à ces besoins concrets avec **une interface minimaliste pour l'étudiant** et **un tableau de bord dédié uniquement au professeur** :
+**Site vitrine :** https://nars-ix.github.io/omni-share-V2/
 
 ---
 
-### 🎒 Pour les étudiants (mode par défaut — simple & direct, 1 bouton en bas)
-* **📤 Partager (1 → 1 ou 1 → Tous)** : clic droit sur une sélection de code, un fichier ou un dossier entier pour l'envoyer à un camarade ou à **toute la salle** sans Internet.
-* **🤝 Correction en direct (Entraide éphémère)** : bloqué sur un bug ? Partagez votre fichier en direct à un camarade. Il s'ouvre chez lui dans un **onglet temporaire en mémoire**, ses corrections s'appliquent en temps réel sur **votre** fichier, puis dès que l'un ou l'autre coupe, **l'onglet disparaît chez lui sans jamais rien enregistrer sur son PC**.
-* **📽️ Mode Projecteur (1 → N)** : diffuse le code actif en direct dans le VS Code de chaque étudiant (en lecture seule, chacun zoome confortablement à sa vue) — idéal quand le prof prend le PC d'un étudiant pour expliquer. À la fin, les étudiants peuvent **enregistrer le fichier** si le présentateur l'a autorisé.
-* **📡 Wi-Fi de la salle sans routeur** : créez un réseau Wi-Fi local directement depuis VS Code (Windows WinRT SoftAP / Linux `nmcli` / repli universel smartphone sans data ou Ethernet direct) avec une carte épurée **Nom du Wi-Fi + Mot de passe + QR Code**.
+## Présentation
 
-### 👨‍🏫 Pour le professeur (Espace Professeur — tableau de bord dédié)
-* Le **Tableau de bord Professeur** n'apparaît **que** lorsqu'on active l'Espace Professeur (protégé par un mot de passe personnel haché en `scrypt`).
-* **📡 Wi-Fi de la salle** en 1 clic (SSID, mot de passe, QR Code).
-* **📽️ Projecteur de cours (1 → toute la classe)** avec option d'enregistrement en fin de séance.
-* **✋ Donner / Reprendre la main en direct** : un élève lève la main ou le prof le choisit → l'élève peut éditer le code projeté devant toute la classe pour montrer la solution, puis le prof reprend la main en 1 clic.
-* **📝 Devoirs & TP** : distribuer un dossier de TP à toute la classe, collecter les copies automatiquement par nom d'élève et clôturer le TP.
+**Omni-Share Offline** transforme chaque poste Visual Studio Code en nœud collaboratif local en proposant deux expériences distinctes :
 
----
+### Expérience Participant (par défaut — minimaliste)
+- **Partage pair-à-pair (1→1 et 1→N)** : transfert d'extraits sélectionnés, de fichiers individuels ou de dossiers complets (compressés à la volée) vers un destinataire ou l'ensemble des postes connectés.
+- **Assistance de code éphémère (1↔1)** : ouverture du fichier actif chez un pair dans un tampon temporaire en mémoire pour corriger un problème en direct. Dès la fin de la session, l'onglet est fermé sans qu'aucune copie ne soit enregistrée sur le poste assistant.
+- **Mode Diffusion en salle (Projecteur 1→N)** : diffusion synchronisée de l'éditeur actif en lecture seule sur tous les postes connectés pour un confort de lecture optimal et un zoom indépendant par poste, avec export optionnel du fichier en fin de séance.
+- **Réseau Wi-Fi local sans routeur** : création en un clic d'un réseau Wi-Fi local WPA2 avec carte dédiée (SSID, mot de passe et QR Code hors-ligne).
 
-## 🔒 Sécurité invisible mais solide sous le capot
-
-L'interface reste épurée, sans jargon technique, tout en assurant une protection complète :
-* **Wi-Fi local WPA2-PSK** (mot de passe aléatoire à 8 caractères).
-* **Chiffrement bout-en-bout `ECDH P-256 + AES-256-GCM`** sur tous les transferts, corrections en direct, projections et TP.
-* **Jetons de transfert à usage unique** + **protection anti-Zip-Slip** à l'extraction des dossiers `.zip`.
-* **Anti-brute-force sur le PIN** (blocage temporaire après 5 essais erronés).
-* **Session de classe authentifiée** + **mot de passe professeur haché en `scrypt`**.
+### Console Enseignant (dédiée au Mode Professeur)
+- Accessible uniquement après activation de l'Espace Professeur (mot de passe personnel haché en `scrypt`).
+- **Pilotage du réseau de salle** (création/arrêt du point d'accès local et QR Code).
+- **Diffusion de cours (1→N)** avec contrôle de l'autorisation de sauvegarde en fin de session.
+- **Gestion des demandes de parole & délégation de contrôle** : accord temporaire du droit d'édition à un participant sur le code diffusé devant toute la classe, puis reprise de contrôle en un clic.
+- **Gestion des travaux pratiques** : distribution groupée d'un dossier de TP, collecte automatisée des rendus et clôture centralisée.
 
 ---
 
-## 🛠️ Installation & Tests
+## Réseau autonome multi-plateformes
+
+| Environnement | Stratégie intégrée | Infrastructure requise |
+| :--- | :--- | :--- |
+| **Windows 10 / 11** | Point d'accès Wi-Fi Direct natif (WinRT SoftAP) + QR Code WPA2 | Aucune |
+| **Linux (NetworkManager)** | Hotspot local natif via `nmcli` + QR Code WPA2 | Aucune |
+| **macOS & postes sans Wi-Fi AP** | Partage mobile sans données cellulaires, Ethernet direct (`169.254.x.x`) ou connexion par IP | Aucune |
+
+---
+
+## Sécurité intégrée
+
+- **Couche réseau** : point d'accès local chiffré **WPA2-PSK** (mot de passe aléatoire à 8 caractères).
+- **Chiffrement applicatif bout-en-bout** : échange de clés **ECDH P-256** et chiffrement authentifié **AES-256-GCM** sur tous les transferts, assistances, diffusions et TP.
+- **Contrôle d'accès** : jetons de transfert à usage unique, jeton de session classe authentifié, limitation anti-brute-force sur le PIN et hachage `scrypt` du mot de passe enseignant.
+- **Protection des fichiers** : contrôle anti-Zip-Slip systématique avant toute extraction d'archive.
+
+---
+
+## Installation & Tests
 
 ```bash
 git clone https://github.com/Nars-ix/omni-share-V2.git
@@ -48,13 +54,13 @@ npm test
 npm run package
 ```
 
-Installation hors-ligne sur n'importe quel PC :
+Installation hors-ligne depuis le package généré (disponible dans [GitHub Releases](https://github.com/Nars-ix/omni-share-V2/releases)) :
 ```bash
 code --install-extension omni-share-offline.vsix
 ```
 
 ---
 
-## 👤 Auteur
+## Auteur
 
 **Narcisse HOUNKPE** — Licence MIT

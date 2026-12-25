@@ -188,26 +188,26 @@ function getWifiCardHTML(nonce) {
 <body>
   <div class="card">
     <div>
-      <h1>📡 Wi-Fi de la salle</h1>
-      <p class="sub">Vos camarades se connectent à ce Wi-Fi (aucun routeur ni Internet requis).</p>
+      <h1>Réseau Wi-Fi de la salle</h1>
+      <p class="sub">Les postes participants se connectent à ce réseau local sans routeur ni Internet.</p>
     </div>
 
     <div id="activeArea" class="hidden" style="display:flex;flex-direction:column;gap:16px;">
-      <div><span class="pill">● Wi-Fi actif · <span id="peersNum">0</span> camarade(s) connecté(s)</span></div>
+      <div><span class="pill">Actif · <span id="peersNum">0</span> poste(s) connecté(s)</span></div>
       <div id="qrBox" class="qr hidden"></div>
       <div class="creds">
-        <div class="cred"><label>Nom du Wi-Fi</label><strong id="ssidVal">-</strong></div>
-        <div class="cred"><label>Mot de passe</label><strong id="passVal">-</strong></div>
+        <div class="cred"><label>Nom du réseau (SSID)</label><strong id="ssidVal">-</strong></div>
+        <div class="cred"><label>Mot de passe WPA2</label><strong id="passVal">-</strong></div>
       </div>
-      <button class="btn danger" data-action="toggleHotspot">Arrêter le Wi-Fi de la salle</button>
+      <button class="btn danger" data-action="toggleHotspot">Arrêter le réseau Wi-Fi</button>
     </div>
 
     <div id="inactiveArea" style="display:flex;flex-direction:column;gap:14px;">
-      <p class="sub">Cliquez ci-dessous pour créer un réseau Wi-Fi local autour de votre PC.</p>
-      <button class="btn primary" data-action="toggleHotspot">📡 Créer le Wi-Fi de la salle</button>
+      <p class="sub">Démarrez un point d'accès local directement depuis ce poste.</p>
+      <button class="btn primary" data-action="toggleHotspot">Créer le réseau Wi-Fi de la salle</button>
       <div class="tip">
-        💡 <strong>Pas de Wi-Fi compatible sur ce PC ?</strong><br>
-        Activez simplement le partage de connexion d'un téléphone <em>avec les données mobiles coupées</em> (0 Mo utilisés) et connectez les PC dessus.
+        <strong>Alternative universelle :</strong><br>
+        Si la carte Wi-Fi de ce poste ne prend pas en charge le mode point d'accès, activez un partage mobile <em>données cellulaires coupées</em> ou connectez les postes sur le même réseau local.
       </div>
     </div>
   </div>
@@ -329,10 +329,10 @@ function getProfessorDashboardHTML(nonce) {
 <body>
 <div class="wrap">
   <div class="top">
-    <h1>👨‍🏫 Tableau de bord Professeur</h1>
+    <h1>Console Enseignant — Omni-Share Offline</h1>
     <div class="pills">
-      <span class="pill pin">Code PIN du cours : <strong id="pinVal">----</strong></span>
-      <button class="btn danger" data-action="endClass">Terminer le cours</button>
+      <span class="pill pin">PIN de session : <strong id="pinVal">----</strong></span>
+      <button class="btn danger" data-action="endClass">Clôturer la session</button>
     </div>
   </div>
 
@@ -340,76 +340,76 @@ function getProfessorDashboardHTML(nonce) {
   <section class="card">
     <div class="card-head">
       <div>
-        <div class="card-title">📡 Wi-Fi de la salle (sans routeur)</div>
-        <div class="muted">Créez un Wi-Fi local pour connecter les étudiants même sans Internet.</div>
+        <div class="card-title">Réseau Wi-Fi de la salle (sans routeur)</div>
+        <div class="muted">Créez un point d'accès local WPA2 pour connecter la salle sans Internet.</div>
       </div>
-      <button id="hsBtn" class="btn primary" data-action="toggleHotspot">Créer le Wi-Fi</button>
+      <button id="hsBtn" class="btn primary" data-action="toggleHotspot">Créer le réseau Wi-Fi</button>
     </div>
     <div id="hsBox" class="wifi-grid hidden">
       <div class="creds">
-        <div class="cred"><label>Nom du Wi-Fi</label><strong id="hsSsid">-</strong></div>
-        <div class="cred"><label>Mot de passe</label><strong id="hsPass">-</strong></div>
+        <div class="cred"><label>Nom du réseau (SSID)</label><strong id="hsSsid">-</strong></div>
+        <div class="cred"><label>Mot de passe WPA2</label><strong id="hsPass">-</strong></div>
       </div>
       <div id="qrBox" class="qr hidden"></div>
     </div>
   </section>
 
-  <!-- 2. Projecteur de cours -->
+  <!-- 2. Diffusion en salle -->
   <section class="card">
     <div class="card-head">
       <div>
-        <div class="card-title">📽️ Projecteur de cours (1 → toute la classe)</div>
-        <div class="muted">Affiche votre fichier ouvert en direct dans le VS Code de chaque élève.</div>
+        <div class="card-title">Diffusion synchronisée du code (1 → toute la salle)</div>
+        <div class="muted">Affiche votre fichier ouvert en temps réel dans l'éditeur de chaque participant.</div>
       </div>
       <div class="row">
-        <button id="projStartBtn" class="btn primary" data-action="startProjector">📽️ Projeter mon fichier actif</button>
-        <button id="projStopBtn" class="btn danger hidden" data-action="stopProjector">⏹ Arrêter la projection</button>
+        <button id="projStartBtn" class="btn primary" data-action="startProjector">Diffuser le fichier actif</button>
+        <button id="projStopBtn" class="btn danger hidden" data-action="stopProjector">Arrêter la diffusion</button>
       </div>
     </div>
 
     <label class="check">
       <input type="checkbox" id="allowSaveCheck" checked />
-      Autoriser les étudiants à enregistrer le fichier projeté à la fin
+      Autoriser les participants à enregistrer le fichier en fin de diffusion
     </label>
 
     <div id="projLiveBanner" class="banner hidden">
       <div>
-        <strong id="projStatusText">Projection en cours</strong>
+        <strong id="projStatusText">Diffusion en cours</strong>
         <div id="ctrlStatusText" class="muted"></div>
       </div>
-      <button id="revokeCtrlBtn" class="btn warn hidden" data-action="revokeControl">🔒 Reprendre la main</button>
+      <button id="revokeCtrlBtn" class="btn warn hidden" data-action="revokeControl">Reprendre le contrôle</button>
     </div>
   </section>
 
-  <!-- 3. Devoirs / TP -->
+  <!-- 3. Travaux pratiques -->
   <section class="card">
     <div class="card-head">
       <div>
-        <div class="card-title">📝 Devoirs &amp; TP</div>
-        <div class="muted">Envoyez un dossier de TP à toute la classe puis récupérez les copies en 1 clic.</div>
+        <div class="card-title">Travaux pratiques &amp; évaluations</div>
+        <div class="muted">Distribuez un dossier de TP à la classe puis collectez automatiquement les rendus.</div>
       </div>
     </div>
     <div class="row">
-      <button class="btn primary" data-action="distributeTP">📤 Distribuer un dossier TP</button>
-      <button class="btn ok" data-action="collectTP">📥 Collecter les copies</button>
-      <button class="btn" data-action="stopTP">⏹️ Clôturer le TP</button>
+      <button class="btn primary" data-action="distributeTP">Distribuer un dossier TP</button>
+      <button class="btn ok" data-action="collectTP">Collecter les rendus</button>
+      <button class="btn" data-action="stopTP">Clôturer le TP</button>
     </div>
   </section>
 
-  <!-- 4. Mains levées -->
+  <!-- 4. Demandes de parole -->
   <section id="handsCard" class="card">
-    <div class="card-title">✋ Mains levées (<span id="handsCount">0</span>)</div>
-    <div id="handsList" class="muted">Aucun élève n'a levé la main.</div>
+    <div class="card-title">Demandes de parole (<span id="handsCount">0</span>)</div>
+    <div id="handsList" class="muted">Aucune demande de parole en attente.</div>
   </section>
 
-  <!-- 5. Classe connectée -->
+  <!-- 5. Participants connectés -->
   <section class="card">
     <div class="card-head">
-      <div class="card-title">👥 Élèves connectés (<span id="studentsCount">0</span>)</div>
-      <button class="btn" data-action="addPeerByIp">➕ Ajouter un PC par IP</button>
+      <div class="card-title">Postes connectés (<span id="studentsCount">0</span>)</div>
+      <button class="btn" data-action="addPeerByIp">Ajouter un poste par IP</button>
     </div>
     <div id="studentsGrid" class="grid">
-      <div class="muted">En attente que les élèves rejoignent le cours avec le PIN…</div>
+      <div class="muted">En attente de connexion des postes participants…</div>
     </div>
   </section>
 </div>
@@ -447,7 +447,7 @@ function getProfessorDashboardHTML(nonce) {
     const hsBtn = document.getElementById('hsBtn');
     const hsBox = document.getElementById('hsBox');
     if (hs.active) {
-      hsBtn.textContent = '⏹ Arrêter le Wi-Fi';
+      hsBtn.textContent = 'Arrêter le réseau Wi-Fi';
       hsBtn.className = 'btn danger';
       hsBox.classList.remove('hidden');
       document.getElementById('hsSsid').textContent = hs.ssid || '-';
@@ -456,12 +456,12 @@ function getProfessorDashboardHTML(nonce) {
       if (s.qrSvg) { qrBox.innerHTML = s.qrSvg; qrBox.classList.remove('hidden'); }
       else { qrBox.classList.add('hidden'); }
     } else {
-      hsBtn.textContent = '📡 Créer le Wi-Fi';
+      hsBtn.textContent = 'Créer le réseau Wi-Fi';
       hsBtn.className = 'btn primary';
       hsBox.classList.add('hidden');
     }
 
-    // Projecteur
+    // Diffusion
     const live = s.live || {};
     document.getElementById('projStartBtn').classList.toggle('hidden', Boolean(live.isProjecting));
     document.getElementById('projStopBtn').classList.toggle('hidden', !live.isProjecting);
@@ -469,51 +469,51 @@ function getProfessorDashboardHTML(nonce) {
     banner.classList.toggle('hidden', !live.isProjecting);
     if (live.isProjecting) {
       document.getElementById('projStatusText').textContent =
-        '📽️ "' + (live.projectorFile || 'Fichier') + '" projeté sur ' + (live.projectorViewerCount || 0) + ' écran(s)';
+        '"' + (live.projectorFile || 'Fichier') + '" diffusé sur ' + (live.projectorViewerCount || 0) + ' poste(s)';
       const ctrlText = document.getElementById('ctrlStatusText');
       const revokeBtn = document.getElementById('revokeCtrlBtn');
       if (live.activeControllerName) {
-        ctrlText.textContent = '✋ ' + live.activeControllerName + ' a actuellement la main sur le code projeté.';
+        ctrlText.textContent = live.activeControllerName + ' dispose actuellement du contrôle d\\'édition.';
         revokeBtn.classList.remove('hidden');
       } else {
-        ctrlText.textContent = 'Lecture seule chez les élèves. Cliquez sur « Donner la main » à un élève pour le laisser corriger.';
+        ctrlText.textContent = 'Lecture seule active sur les postes. Accordez le contrôle à un participant pour une démonstration.';
         revokeBtn.classList.add('hidden');
       }
     }
 
-    // Mains levées
+    // Demandes de parole
     const hands = s.raisedHands || [];
     document.getElementById('handsCount').textContent = String(hands.length);
     const handsList = document.getElementById('handsList');
     if (!hands.length) {
-      handsList.innerHTML = '<span class="muted">Aucun élève n\\'a levé la main.</span>';
+      handsList.innerHTML = '<span class="muted">Aucune demande de parole en attente.</span>';
     } else {
       handsList.innerHTML = hands.map(h =>
         '<div class="hand">' +
-          '<strong>✋ ' + esc(h.studentName) + '</strong>' +
+          '<strong>' + esc(h.studentName) + '</strong>' +
           '<div class="row">' +
-            '<button class="btn warn" data-action="giveHandTo" data-ip="' + esc(h.ip) + '">✋ Donner la main</button>' +
+            '<button class="btn warn" data-action="giveHandTo" data-ip="' + esc(h.ip) + '">Accorder le contrôle</button>' +
             '<button class="btn" data-action="dismissHand" data-handid="' + esc(h.id) + '">Effacer</button>' +
           '</div>' +
         '</div>'
       ).join('');
     }
 
-    // Élèves (inscrits + détectés)
+    // Postes connectés
     const list = (s.joinedStudents && s.joinedStudents.length) ? s.joinedStudents : (s.peers || []);
     document.getElementById('studentsCount').textContent = String(list.length);
     const grid = document.getElementById('studentsGrid');
     if (!list.length) {
-      grid.innerHTML = '<div class="muted">En attente que les élèves se connectent au Wi-Fi et rejoignent le cours…</div>';
+      grid.innerHTML = '<div class="muted">En attente de connexion des postes participants…</div>';
     } else {
       grid.innerHTML = list.map(st => {
         const hasCtrl = live.activeControllerBaseUrl && live.activeControllerBaseUrl === st.baseUrl;
         return '<div class="student ' + (hasCtrl ? 'active-ctrl' : '') + '">' +
-          '<strong>💻 ' + esc(st.name) + '</strong>' +
-          '<span class="muted">' + (hasCtrl ? '✋ A la main sur le code' : '🟢 Connecté') + '</span>' +
+          '<strong>' + esc(st.name) + '</strong>' +
+          '<span class="muted">' + (hasCtrl ? 'Contrôle d\\'édition actif' : 'Connecté') + '</span>' +
           (hasCtrl
-            ? '<button class="btn warn" data-action="revokeControl">🔒 Reprendre la main</button>'
-            : '<button class="btn" data-action="giveHandTo" data-baseurl="' + esc(st.baseUrl) + '">✋ Donner la main</button>') +
+            ? '<button class="btn warn" data-action="revokeControl">Reprendre le contrôle</button>'
+            : '<button class="btn" data-action="giveHandTo" data-baseurl="' + esc(st.baseUrl) + '">Accorder le contrôle</button>') +
         '</div>';
       }).join('');
     }

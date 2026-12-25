@@ -3,88 +3,565 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Omni-Share Offline — VS Code P2P, Projecteur, Entraide &amp; Wi-Fi Sans Routeur</title>
+  <title>Omni-Share Offline — Collaboration de code hors-ligne pour Visual Studio Code</title>
+  <meta name="description" content="Extension Visual Studio Code 100 % hors-ligne et sans routeur : partage P2P 1→N, assistance de code éphémère, diffusion synchronisée en salle et console enseignant chiffrée AES-256-GCM." />
   <style>
-    :root { --bg:#0f172a; --card:#1e293b; --border:#334155; --text:#f8fafc; --muted:#94a3b8; --accent:#3b82f6; --ok:#22c55e; }
-    * { box-sizing:border-box; margin:0; padding:0; }
-    body { font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; background:var(--bg); color:var(--text); line-height:1.6; }
-    .wrap { max-width:960px; margin:0 auto; padding:56px 20px 80px; }
-    .hero { text-align:center; max-width:760px; margin:0 auto 48px; }
-    .badge { display:inline-block; padding:6px 14px; border-radius:999px; background:rgba(59,130,246,0.16); color:#60a5fa; font-weight:650; font-size:0.82rem; margin-bottom:16px; }
-    h1 { font-size:clamp(2rem,4.5vw,3rem); letter-spacing:-0.03em; line-height:1.15; margin-bottom:16px; }
-    .hero p { color:var(--muted); font-size:1.06rem; margin-bottom:28px; }
-    .cta { display:flex; justify-content:center; gap:12px; flex-wrap:wrap; }
-    .btn { padding:12px 22px; border-radius:12px; text-decoration:none; font-weight:650; border:1px solid var(--border); color:var(--text); background:var(--card); }
-    .btn.primary { background:var(--accent); border-color:var(--accent); color:#fff; }
-    .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:16px; margin-bottom:32px; }
-    .card { background:var(--card); border:1px solid var(--border); border-radius:16px; padding:22px; }
-    .card h3 { font-size:1rem; margin-bottom:8px; }
-    .card p { font-size:0.9rem; color:var(--muted); }
-    table { width:100%; border-collapse:collapse; margin-top:12px; font-size:0.88rem; }
-    th, td { text-align:left; padding:10px 12px; border-bottom:1px solid var(--border); }
-    th { color:#60a5fa; }
-    footer { text-align:center; margin-top:48px; color:var(--muted); font-size:0.86rem; }
-    footer a { color:#60a5fa; text-decoration:none; }
+    :root {
+      --bg: #090d16;
+      --surface: #111827;
+      --surface-soft: #172033;
+      --border: #1f2937;
+      --border-strong: #334155;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --soft: #64748b;
+      --accent: #3b82f6;
+      --accent-hover: #2563eb;
+      --accent-soft: rgba(59, 130, 246, 0.14);
+      --ok: #22c55e;
+      --ok-soft: rgba(34, 197, 94, 0.12);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .nav {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: rgba(9, 13, 22, 0.86);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .nav-inner {
+      max-width: 1060px;
+      margin: 0 auto;
+      padding: 14px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+      color: var(--text);
+      font-weight: 700;
+      font-size: 0.98rem;
+      letter-spacing: -0.01em;
+    }
+
+    .brand-mark {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #2563eb, #3b82f6);
+      color: #ffffff;
+      display: grid;
+      place-items: center;
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 22px;
+    }
+
+    .nav-links a {
+      text-decoration: none;
+      color: var(--muted);
+      font-size: 0.88rem;
+      font-weight: 500;
+      transition: color 0.15s ease;
+    }
+
+    .nav-links a:hover { color: var(--text); }
+
+    .wrap {
+      max-width: 1060px;
+      margin: 0 auto;
+      padding: 68px 24px 88px;
+    }
+
+    .hero {
+      max-width: 800px;
+      margin: 0 auto 64px;
+      text-align: center;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: #93c5fd;
+      font-size: 0.8rem;
+      font-weight: 600;
+      border: 1px solid rgba(59, 130, 246, 0.25);
+      margin-bottom: 20px;
+    }
+
+    h1 {
+      font-size: clamp(2.1rem, 4.7vw, 3.3rem);
+      font-weight: 750;
+      letter-spacing: -0.035em;
+      line-height: 1.12;
+      margin-bottom: 18px;
+    }
+
+    .hero p {
+      font-size: 1.08rem;
+      color: var(--muted);
+      max-width: 680px;
+      margin: 0 auto 30px;
+    }
+
+    .cta {
+      display: flex;
+      justify-content: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 12px 20px;
+      border-radius: 10px;
+      text-decoration: none;
+      font-weight: 600;
+      font-size: 0.92rem;
+      border: 1px solid var(--border-strong);
+      color: var(--text);
+      background: var(--surface);
+      transition: all 0.15s ease;
+    }
+
+    .btn:hover { background: var(--surface-soft); }
+
+    .btn.primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+
+    .btn.primary:hover {
+      background: var(--accent-hover);
+      border-color: var(--accent-hover);
+    }
+
+    .pillars {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 14px;
+      margin-bottom: 64px;
+    }
+
+    .pillar {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 20px;
+    }
+
+    .pillar strong {
+      display: block;
+      font-size: 1.05rem;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+
+    .pillar span {
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    .section-head {
+      margin-bottom: 24px;
+    }
+
+    .section-head h2 {
+      font-size: 1.55rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      margin-bottom: 6px;
+    }
+
+    .section-head p {
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(295px, 1fr));
+      gap: 18px;
+      margin-bottom: 64px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 24px;
+    }
+
+    .icon-box {
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      background: var(--surface-soft);
+      border: 1px solid var(--border-strong);
+      color: #60a5fa;
+      display: grid;
+      place-items: center;
+      margin-bottom: 16px;
+    }
+
+    .card h3 {
+      font-size: 1rem;
+      font-weight: 650;
+      margin-bottom: 8px;
+    }
+
+    .card p {
+      font-size: 0.9rem;
+      color: var(--muted);
+    }
+
+    .two-col {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 18px;
+      margin-bottom: 64px;
+    }
+
+    @media (max-width: 780px) {
+      .two-col { grid-template-columns: 1fr; }
+      .nav-links { display: none; }
+    }
+
+    .role-badge {
+      display: inline-block;
+      font-size: 0.74rem;
+      font-weight: 650;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: #93c5fd;
+      margin-bottom: 12px;
+    }
+
+    .role-badge.prof {
+      background: rgba(245, 158, 11, 0.14);
+      color: #fbbf24;
+    }
+
+    .clean-list {
+      list-style: none;
+      margin-top: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .clean-list li {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      font-size: 0.9rem;
+      color: var(--muted);
+    }
+
+    .clean-list svg {
+      flex-shrink: 0;
+      margin-top: 3px;
+      color: var(--ok);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 14px;
+      font-size: 0.89rem;
+    }
+
+    th, td {
+      text-align: left;
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    th {
+      color: #93c5fd;
+      font-weight: 650;
+      font-size: 0.82rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    td { color: var(--muted); }
+    td strong { color: var(--text); }
+
+    code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.84em;
+      background: var(--surface-soft);
+      padding: 2px 6px;
+      border-radius: 5px;
+      color: #cbd5e1;
+    }
+
+    .install-box {
+      background: var(--bg);
+      border: 1px solid var(--border-strong);
+      border-radius: 10px;
+      padding: 14px 16px;
+      margin-top: 14px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.86rem;
+      color: #e2e8f0;
+      overflow-x: auto;
+    }
+
+    footer {
+      border-top: 1px solid var(--border);
+      padding-top: 28px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      font-size: 0.86rem;
+      color: var(--soft);
+    }
+
+    footer a {
+      color: var(--text);
+      text-decoration: none;
+      font-weight: 600;
+    }
   </style>
 </head>
 <body>
-  <div class="wrap">
+  <nav class="nav">
+    <div class="nav-inner">
+      <a class="brand" href="#">
+        <span class="brand-mark" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M5 12.55a11 11 0 0 1 14.08 0"/><path d="M1.42 9a16 16 0 0 1 21.16 0"/><path d="M8.53 16.11a6 6 0 0 1 6.95 0"/><line x1="12" y1="20" x2="12.01" y2="20"/>
+          </svg>
+        </span>
+        Omni-Share Offline
+      </a>
+      <div class="nav-links">
+        <a href="#fonctionnalites">Fonctionnalités</a>
+        <a href="#experiences">Étudiant &amp; Enseignant</a>
+        <a href="#reseau">Réseau autonome</a>
+        <a href="#securite">Sécurité</a>
+        <a href="https://github.com/Nars-ix/omni-share-V2">GitHub</a>
+      </div>
+    </div>
+  </nav>
+
+  <main class="wrap">
     <section class="hero">
-      <span class="badge">Extension VS Code · 100 % Hors-Ligne · Sans Routeur · Chiffré AES-256-GCM</span>
-      <h1>Partagez du code, projetez en salle et pilotez un cours sans Internet ni routeur.</h1>
+      <span class="eyebrow">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+        Extension Visual Studio Code · 100 % Hors-Ligne · Chiffré AES-256-GCM
+      </span>
+      <h1>Collaboration de code, diffusion en salle et gestion de TP sans Internet ni routeur.</h1>
       <p>
-        <strong>Omni-Share Offline V2.3</strong> combine une expérience ultra-simple pour les étudiants
-        (partage 1→N, entraide éphémère sans sauvegarde chez l'aidant, mode projecteur pour les myopes)
-        et un tableau de bord dédié aux professeurs (projecteur, donner la main, devoirs/TP).
+        <strong>Omni-Share Offline</strong> transforme chaque poste Visual Studio Code en nœud collaboratif local :
+        transfert pair-à-pair 1→N, assistance de code éphémère, diffusion synchronisée en salle et console enseignant sécurisée.
       </p>
       <div class="cta">
-        <a class="btn primary" href="https://github.com/Nars-ix/omni-share-V2/releases">Télécharger le .vsix (Gratuit)</a>
-        <a class="btn" href="https://github.com/Nars-ix/omni-share-V2">Code source sur GitHub</a>
+        <a class="btn primary" href="https://github.com/Nars-ix/omni-share-V2/releases">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          Télécharger l'extension (.vsix)
+        </a>
+        <a class="btn" href="https://github.com/Nars-ix/omni-share-V2">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22"/></svg>
+          Code source GitHub
+        </a>
       </div>
     </section>
 
-    <section class="grid">
-      <div class="card">
-        <h3>🤝 Entraide éphémère (1 ↔ 1)</h3>
-        <p>Un camarade corrige votre fichier en direct dans un onglet temporaire en mémoire. Dès la fin, tout disparaît de son PC sans jamais être enregistré.</p>
+    <section class="pillars">
+      <div class="pillar">
+        <strong>Zéro dépendance cloud</strong>
+        <span>Fonctionne sans compte, sans serveur distant et sans accès Internet.</span>
       </div>
-      <div class="card">
-        <h3>📽️ Mode Projecteur (1 → N)</h3>
-        <p>Affiche le code en direct dans le VS Code de chaque étudiant (lecture seule, zoom libre). Option d'enregistrement des fichiers en fin de séance.</p>
+      <div class="pillar">
+        <strong>Réseau autonome intégré</strong>
+        <span>Création d'un point d'accès Wi-Fi local WPA2 avec QR Code en un clic.</span>
       </div>
-      <div class="card">
-        <h3>📡 Wi-Fi Sans Routeur + QR Code</h3>
-        <p>Crée un réseau Wi-Fi local WPA2 directement depuis VS Code (Windows WinRT SoftAP, Linux <code>nmcli</code>, ou repli universel smartphone sans data / Ethernet).</p>
+      <div class="pillar">
+        <strong>Diffusion 1 → N en direct</strong>
+        <span>Synchronisation temps réel du code dans l'éditeur de toute la salle.</span>
       </div>
-      <div class="card">
-        <h3>👨‍🏫 Tableau de bord Professeur</h3>
-        <p>Réservé au prof : Wi-Fi de la salle, projecteur de cours, mains levées avec « Donner / Reprendre la main » en direct sur le code projeté, distribution et collecte de TP.</p>
-      </div>
-      <div class="card">
-        <h3>📤 Partage 1 → 1 ou Tous</h3>
-        <p>Envoyez un extrait, un fichier ou un dossier entier à un camarade ou à toute la salle en un clic, même sans connexion Internet.</p>
-      </div>
-      <div class="card">
-        <h3>🔒 Sécurité transparente</h3>
-        <p>Chiffrement bout-en-bout <code>ECDH P-256 + AES-256-GCM</code>, jetons à usage unique, anti-Zip-Slip, anti-brute-force PIN et mot de passe prof haché en <code>scrypt</code>.</p>
+      <div class="pillar">
+        <strong>Chiffrement bout-en-bout</strong>
+        <span>Échange ECDH P-256 et chiffrement authentifié AES-256-GCM transparents.</span>
       </div>
     </section>
 
-    <section class="card">
-      <h3>🌐 Compatibilité sans routeur (Cross-Plateforme)</h3>
+    <section id="fonctionnalites">
+      <div class="section-head">
+        <h2>Fonctionnalités clés</h2>
+        <p>Une architecture conçue pour les salles de formation, laboratoires informatiques et environnements à connectivité restreinte.</p>
+      </div>
+
+      <div class="grid">
+        <article class="card">
+          <div class="icon-box">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
+          </div>
+          <h3>Partage pair-à-pair (1→1 et 1→N)</h3>
+          <p>Transférez un extrait sélectionné, un fichier isolé ou une arborescence complète compressée à la volée vers un destinataire ou l'ensemble des postes connectés.</p>
+        </article>
+
+        <article class="card">
+          <div class="icon-box">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
+          </div>
+          <h3>Assistance de code éphémère</h3>
+          <p>Ouvre le fichier actif chez un pair dans un tampon temporaire en mémoire pour corriger un problème en temps réel. À la clôture, aucune copie ne subsiste sur le poste assistant.</p>
+        </article>
+
+        <article class="card">
+          <div class="icon-box">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2" ry="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
+          </div>
+          <h3>Mode Diffusion en salle (Projecteur)</h3>
+          <p>Diffuse l'éditeur du présentateur en lecture seule sur chaque poste afin d'offrir une lisibilité optimale et un zoom individuel, avec sauvegarde optionnelle en fin de séance.</p>
+        </article>
+
+        <article class="card">
+          <div class="icon-box">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.55a11 11 0 0 1 14.08 0"/><path d="M1.42 9a16 16 0 0 1 21.16 0"/><path d="M8.53 16.11a6 6 0 0 1 6.95 0"/><line x1="12" y1="20" x2="12.01" y2="20"/></svg>
+          </div>
+          <h3>Réseau Wi-Fi autonome sans routeur</h3>
+          <p>Génère un point d'accès local WPA2 directement depuis l'extension (avec identifiants et QR Code hors-ligne) et détecte automatiquement les interfaces réseau actives.</p>
+        </article>
+
+        <article class="card">
+          <div class="icon-box">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+          </div>
+          <h3>Délégation de contrôle en direct</h3>
+          <p>Durant une diffusion de cours, l'enseignant peut accorder temporairement le droit d'édition à un participant pour présenter une solution à toute la classe, puis reprendre la main.</p>
+        </article>
+
+        <article class="card">
+          <div class="icon-box">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
+          </div>
+          <h3>Gestion des travaux pratiques</h3>
+          <p>Distribution groupée d'un dossier de TP à toute la classe, collecte automatisée des rendus classés par poste et clôture centralisée en fin d'évaluation.</p>
+        </article>
+      </div>
+    </section>
+
+    <section id="experiences">
+      <div class="section-head">
+        <h2>Deux interfaces distinctes selon le rôle</h2>
+        <p>Une prise en main immédiate pour les étudiants et un poste de pilotage dédié uniquement aux enseignants.</p>
+      </div>
+
+      <div class="two-col">
+        <div class="card">
+          <span class="role-badge">Expérience Participant</span>
+          <h3>Minimaliste et sans surcharge</h3>
+          <p>Un seul contrôle dans la barre de statut donnant accès à l'essentiel en un clic.</p>
+          <ul class="clean-list">
+            <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="20 6 9 17 4 12"/></svg><span>Partage instantané vers un pair ou toute la salle</span></li>
+            <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="20 6 9 17 4 12"/></svg><span>Session d'assistance temporaire sans fichier résiduel</span></li>
+            <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="20 6 9 17 4 12"/></svg><span>Mode Diffusion et carte Wi-Fi épurée (SSID + QR Code)</span></li>
+            <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="20 6 9 17 4 12"/></svg><span>Demande de parole et réception des TP en un clic</span></li>
+          </ul>
+        </div>
+
+        <div class="card">
+          <span class="role-badge prof">Console Enseignant</span>
+          <h3>Pilotage centralisé du cours</h3>
+          <p>Accessible uniquement après authentification personnelle (mot de passe haché en <code>scrypt</code>).</p>
+          <ul class="clean-list">
+            <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="20 6 9 17 4 12"/></svg><span>Activation du réseau Wi-Fi local avec QR Code intégré</span></li>
+            <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="20 6 9 17 4 12"/></svg><span>Diffusion du code en direct avec option d'archivage final</span></li>
+            <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="20 6 9 17 4 12"/></svg><span>File des demandes de parole et délégation d'édition</span></li>
+            <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="20 6 9 17 4 12"/></svg><span>Distribution, collecte et clôture des dossiers de TP</span></li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section id="reseau" class="card" style="margin-bottom: 32px;">
+      <div class="section-head" style="margin-bottom: 8px;">
+        <h2>Compatibilité réseau multi-plateformes</h2>
+        <p>Omni-Share Offline détecte automatiquement les capacités de l'hôte et propose des solutions de repli universelles quel que soit le matériel.</p>
+      </div>
       <table>
-        <thead><tr><th>Environnement</th><th>Stratégie intégrée</th><th>Internet requis ?</th></tr></thead>
+        <thead>
+          <tr>
+            <th>Environnement</th>
+            <th>Stratégie réseau intégrée</th>
+            <th>Infrastructure requise</th>
+          </tr>
+        </thead>
         <tbody>
-          <tr><td>Windows 10 / 11</td><td>SoftAP Wi-Fi Direct natif (WinRT) + QR Code en 1 clic</td><td>Non (0 %)</td></tr>
-          <tr><td>Linux (Ubuntu, Fedora, Debian…)</td><td>Hotspot natif via <code>nmcli</code> + QR Code en 1 clic</td><td>Non (0 %)</td></tr>
-          <tr><td>macOS / PC sans Wi-Fi AP</td><td>Hotspot smartphone sans data + Ethernet direct + IP manuelle</td><td>Non (0 %)</td></tr>
+          <tr>
+            <td><strong>Windows 10 / 11</strong></td>
+            <td>Point d'accès Wi-Fi Direct natif (WinRT SoftAP) + QR Code WPA2</td>
+            <td>Aucune (100 % hors-ligne)</td>
+          </tr>
+          <tr>
+            <td><strong>Linux (NetworkManager)</strong></td>
+            <td>Création de hotspot local via <code>nmcli</code> + QR Code WPA2</td>
+            <td>Aucune (100 % hors-ligne)</td>
+          </tr>
+          <tr>
+            <td><strong>macOS &amp; postes sans Wi-Fi AP</strong></td>
+            <td>Point d'accès mobile sans données cellulaires, Ethernet direct (<code>169.254.x.x</code>) ou connexion directe par IP</td>
+            <td>Aucune (100 % hors-ligne)</td>
+          </tr>
         </tbody>
       </table>
     </section>
 
+    <section id="securite" class="card" style="margin-bottom: 48px;">
+      <div class="section-head" style="margin-bottom: 8px;">
+        <h2>Sécurité intégrée de bout en bout</h2>
+        <p>Les mécanismes cryptographiques opèrent de manière transparente afin de préserver la simplicité d'usage tout en protégeant la salle.</p>
+      </div>
+      <ul class="clean-list">
+        <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="20 6 9 17 4 12"/></svg><span><strong>Transport chiffré :</strong> échange de clés <code>ECDH P-256</code> + chiffrement authentifié <code>AES-256-GCM</code> sur tous les transferts, sessions d'assistance, diffusions et TP.</span></li>
+        <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="20 6 9 17 4 12"/></svg><span><strong>Contrôle d'accès strict :</strong> jetons de transfert à usage unique, jeton de session classe authentifié et limitation anti-brute-force sur le code PIN.</span></li>
+        <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="20 6 9 17 4 12"/></svg><span><strong>Intégrité des fichiers :</strong> validation anti-Zip-Slip avant toute extraction d'archive et hachage <code>scrypt</code> du mot de passe enseignant.</span></li>
+      </ul>
+      <div class="install-box">code --install-extension omni-share-offline.vsix</div>
+    </section>
+
     <footer>
-      Créé par <strong>Narcisse HOUNKPE</strong> · Licence MIT · <a href="https://github.com/Nars-ix/omni-share-V2">GitHub</a>
+      <span>Développé par <strong>Narcisse HOUNKPE</strong> · Licence MIT</span>
+      <a href="https://github.com/Nars-ix/omni-share-V2">Voir le dépôt sur GitHub</a>
     </footer>
-  </div>
+  </main>
 </body>
 </html>
